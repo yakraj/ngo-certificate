@@ -36,6 +36,9 @@ function findChrome() {
 
 // Simple promise wait helper
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+app.get("/", (req, res) => {
+  res.send("PDF Exporter is running. Use /certificate endpoint to generate certificates.");
+});
 
 app.post("/certificate", express.json(), async (req, res) => { 
   try {
