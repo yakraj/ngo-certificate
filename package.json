@@ -6,14 +6,8 @@
     "start": "node server.js"
   },
   "dependencies": {
-    "chrome-launcher": "^1.2.1",
-    "chrome-remote-interface": "^0.33.3",
-    "cors": "^2.8.5",
-    "express": "^4.21.2",
-    "morgan": "^1.10.0",
-    "node-html-to-image": "^5.0.0",
-    "nodemon": "^3.1.11",
-    "playwright": "^1.56.1",
-    "puppeteer": "^21.0.0"
+  "express": "^4.21.2",
+  "cors": "^2.8.5",
+  "chrome-remote-interface": "^0.33.3"  
   }
 }

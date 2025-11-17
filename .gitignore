@@ -1,0 +1,67 @@
+# -----------------------
+# Node / npm
+# -----------------------
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Environment files
+.env
+.env.local
+.env.*.local
+
+# Logs
+logs/
+*.log
+*.stdout
+*.stderr
+
+# Temporary files
+tmp/
+temp/
+*.tmp
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Editor folders
+.vscode/
+.idea/
+*.swp
+
+# Build artifacts
+dist/
+build/
+*.cache
+
+# Chrome-related runtime data
+chrome-data/
+chrome-profile/
+*.pid
+*.sock
+
+# Docker related
+docker-compose.override.yml
+.docker/
+
+# Render local files
+.render/
+render.yaml
+
+# Certificates / private keys (if used)
+*.pem
+*.crt
+*.key
+
+# Output PDFs or generated certificates
+*.pdf
+generated/
+output/
+
+# Backup or temp files
+*~
+*.bak
+*.backup
+*.old
