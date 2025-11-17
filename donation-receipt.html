@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Ujiyala Foundation Donation Receipt</title>
+    <!-- Load html2canvas for capturing the HTML element -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <!-- Load jsPDF for creating and downloading the PDF -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <style>
+      /* Define Organization Colors */
+      :root {
+        --primary-dark: #2c3e50; /* Dark, professional gray-blue */
+        --accent-color: #ff520d; /* Ujiyala's orange accent */
+        --border-soft: #eee; /* Lighter border for a softer look */
+        --bg-light: #f9f9f9; /* Very light background for contrast */
+      }
+
+      body {
+        font-family: "Inter", Arial, sans-serif;
+        margin: 0;
+        padding: 20px;
+        background-color: #f4f7f6;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+      }
+
+      .receipt-container {
+        width: 8.5in; /* Standard letter width for print */
+        min-height: 11in; /* Standard letter height for print */
+        padding: 0.7in; /* Increased padding */
+        border: 1px solid var(--border-soft);
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08); /* Softer shadow */
+        background-color: #fff;
+        box-sizing: border-box;
+        margin-bottom: 20px;
+        border-radius: 12px; /* Rounded corners for modern feel */
+      }
+
+      .header-text {
+        text-align: center;
+        font-size: 1.3em;
+        font-weight: 800;
+        margin-bottom: 25px;
+        color: var(--primary-dark);
+        border-bottom: 3px solid var(--accent-color); /* Prominent separator */
+        padding-bottom: 8px;
+        text-transform: uppercase;
+      }
+
+      .top-section {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        margin-bottom: 35px; /* Increased margin */
+      }
+
+      .logo-section {
+        display: flex;
+        align-items: center;
+        width: 30%;
+      }
+
+      .logo-section img {
+        width: 90px;
+        height: 90px;
+        margin-right: 15px;
+        object-fit: contain;
+        border-radius: 8px;
+      }
+
+      .organization-details {
+        width: 45%;
+        font-size: 0.9em;
+        color: #555;
+        line-height: 1.5;
+      }
+      .organization-details p {
+        margin: 0;
+        padding: 0;
+      }
+      .organization-details .org-name {
+        font-weight: 800;
+        color: var(--primary-dark);
+        font-size: 1.2em;
+        margin-bottom: 5px;
+      }
+
+      .hands-graphic {
+        width: 25%;
+        text-align: right;
+      }
+      .hands-graphic img {
+        max-width: 140px; /* Slightly larger */
+        height: auto;
+        opacity: 0.9;
+      }
+
+      .section-box {
+        border: 1px solid var(--border-soft);
+        margin-bottom: 25px;
+        padding: 0;
+        border-radius: 6px;
+        overflow: hidden; /* Ensures borders look clean with internal grids */
+      }
+
+      .receipt-info-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr; /* Simplification */
+        border-left: 1px solid var(--border-soft);
+        border-top: 1px solid var(--border-soft);
+      }
+
+      .receipt-info-grid > div {
+        border-right: 1px solid var(--border-soft);
+        border-bottom: 1px solid var(--border-soft);
+        padding: 12px 15px; /* Increased padding */
+        font-size: 0.9em;
+        box-sizing: border-box;
+        background-color: #fff;
+      }
+      /* Style for the first column to have a light background */
+      .receipt-info-grid > div:nth-child(odd) {
+        background-color: var(--bg-light);
+        border-left: none;
+      }
+      .receipt-info-grid > div:nth-child(even) {
+        border-right: none;
+      }
+
+      .receipt-info-grid .label {
+        font-weight: normal;
+        color: #777;
+        display: block;
+        margin-bottom: 2px;
+        font-size: 0.8em;
+      }
+      .receipt-info-grid .value {
+        font-weight: bold;
+        color: var(--primary-dark);
+      }
+      .receipt-info-grid .value.accent {
+        color: var(--accent-color);
+      }
+
+      .bank-details-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 0.95em;
+      }
+      .bank-details-table th,
+      .bank-details-table td {
+        padding: 14px 18px; /* Increased padding */
+        text-align: left;
+        vertical-align: top;
+        border-bottom: 1px solid var(--border-soft);
+      }
+      .bank-details-table th {
+        width: 50%;
+        font-weight: 700;
+        color: var(--primary-dark);
+        background-color: var(--bg-light);
+        border-right: 1px solid var(--border-soft);
+        text-transform: uppercase;
+      }
+      .bank-details-table td {
+        width: 50%;
+        color: #000;
+        background-color: #fff;
+      }
+      .bank-details-table tr:last-child th,
+      .bank-details-table tr:last-child td {
+        border-bottom: none;
+      }
+      .bank-details-table .details-label {
+        font-weight: normal;
+        color: #777;
+        display: block;
+        margin-bottom: 2px;
+        font-size: 0.8em;
+      }
+      .bank-details-table .details-value {
+        font-weight: bold;
+        color: var(--primary-dark);
+        font-size: 1em;
+      }
+      .bank-details-table .details-value.accent {
+        color: var(--accent-color);
+        font-size: 1.1em;
+      }
+      .bank-details-table .col-divider {
+        border-right: 1px solid var(--border-soft);
+      }
+
+      .pledge-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 1em;
+      }
+      .pledge-table th,
+      .pledge-table td {
+        border: 1px solid var(--border-soft);
+        padding: 15px 18px;
+        text-align: left;
+      }
+      .pledge-table th {
+        background-color: var(--bg-light);
+        font-weight: 700;
+        color: var(--primary-dark);
+      }
+
+      .total-row th {
+        background-color: var(--primary-dark) !important;
+        color: white !important;
+        font-size: 1.2em;
+      }
+      .total-row .amount {
+        color: var(--accent-color) !important;
+        font-weight: 800;
+        text-align: right;
+        font-size: 1.3em;
+      }
+
+      .info-block {
+        font-size: 0.85em;
+        color: #444;
+        line-height: 1.6;
+        margin-bottom: 10px;
+        padding-left: 20px;
+        position: relative;
+      }
+      .info-block::before {
+        content: "•";
+        color: var(--accent-color);
+        font-weight: bold;
+        display: inline-block;
+        width: 1em;
+        margin-left: -1em;
+      }
+      .info-block.small {
+        font-size: 0.75em;
+        margin-top: 20px;
+        text-align: center;
+      }
+      .info-block.small::before {
+        content: none;
+      }
+
+      .footer-section {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-end;
+        margin-top: 50px;
+      }
+
+      .footer-left .stamp {
+        width: 130px;
+        height: 130px;
+        border: 3px solid var(--primary-dark);
+        border-radius: 50%;
+        background-image: url("https://placehold.co/130x130/ffffff/2c3e50?text=UJIYALA%0AFOUNDATION%0ASeal");
+        background-size: cover;
+        background-position: center;
+        box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+      }
+      .footer-left .stamp span {
+        display: none;
+      }
+
+      .footer-center {
+        width: 30%;
+        text-align: center;
+      }
+      .footer-center p {
+        font-style: italic;
+        font-size: 0.9em;
+        color: #555;
+        margin-bottom: 5px;
+      }
+      .footer-center .social-icons img {
+        width: 28px;
+        height: 28px;
+        margin: 0 5px;
+        vertical-align: middle;
+        border-radius: 4px;
+      }
+
+      .footer-right {
+        width: 30%;
+        text-align: right;
+      }
+      .footer-right img {
+        max-width: 160px;
+        height: auto;
+        opacity: 0.9;
+      }
+
+      .niti-info {
+        text-align: center;
+        font-size: 0.75em;
+        color: #555;
+        margin-top: 25px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="receipt-container" id="receiptContent">
+      <!-- UPDATED: Only Donation Receipt -->
+      <p class="header-text">UJIYALA FOUNDATION | Official Donation Receipt</p>
+
+      <div class="top-section">
+        <div class="logo-section">
+          <!-- Placeholder for Ujiyala Foundation Logo -->
+          <img
+            src="https://placehold.co/90x90/ff520d/ffffff?text=UF"
+            alt="Ujiyala Foundation Logo"
+          />
+        </div>
+        <div class="organization-details">
+          <p class="org-name">UJIYALA FOUNDATION</p>
+          <!-- Details from your previous HTML -->
+          <p>Lonarwadi, Sinnar, Nashik MH</p>
+          <p style="color: var(--accent-color); font-weight: bold">
+            www.ujiyalafoundation.org
+          </p>
+          <p>Contact No: +91-9198539853 / 9922555560</p>
+        </div>
+        <div class="hands-graphic">
+          <!-- Placeholder for the hands graphic -->
+          <img
+            src="https://placehold.co/140x90/f5f5f5/2c3e50?text=EMPOWERING%0ALIVES"
+            alt="Empowering Lives"
+          />
+        </div>
+      </div>
+
+      <div class="section-box">
+        <div class="receipt-info-grid">
+          <!-- UPDATED: Donation ID -->
+          <div>
+            <span class="label">DONATION ID / REF</span
+            ><span class="value accent">DN-2025-001</span>
+          </div>
+          <!-- UPDATED: Donation Mode/Type -->
+          <div>
+            <span class="label">DONATION MODE</span
+            ><span class="value">Bank Transfer / Online</span>
+          </div>
+          <!-- Row 2 -->
+          <div>
+            <span class="label">RECEIPT ID</span
+            ><span class="value">R-2025/0042</span>
+          </div>
+          <div>
+            <span class="label">RECEIPT DATE</span
+            ><span class="value">31 March 2026</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-box">
+        <table class="bank-details-table">
+          <thead>
+            <tr>
+              <th class="col-divider">DONOR DETAILS</th>
+              <th>ORGANIZATION BANK DETAILS</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="col-divider">
+                <span class="details-label">NAME</span>
+                <span class="details-value accent">Yakraj Pariyar</span>
+              </td>
+              <td>
+                <span class="details-label">Bank Name:</span>
+                <span class="details-value"
+                  >Bank of Maharashtra (or similar)</span
+                >
+              </td>
+            </tr>
+            <tr>
+              <td class="col-divider">
+                <span class="details-label">PAN NO</span>
+                <span class="details-value">ABCDE1234F (Placeholder)</span>
+              </td>
+              <td>
+                <span class="details-label">Account Number:</span>
+                <span class="details-value">9876543210</span>
+              </td>
+            </tr>
+            <tr>
+              <td class="col-divider">
+                <span class="details-label">CONTACT NO</span>
+                <span class="details-value">77092 94600</span>
+              </td>
+              <td>
+                <span class="details-label">IFSC Code:</span>
+                <span class="details-value">MAHA0001234</span>
+              </td>
+            </tr>
+            <tr>
+              <td class="col-divider" style="border-bottom: none">
+                <span class="details-label">ADDRESS</span>
+                <span class="details-value">Sinnar, Nashik, MH</span>
+              </td>
+              <td style="border-bottom: none">
+                <span class="details-label">Branch:</span>
+                <span class="details-value">Nashik Branch</span>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="section-box" style="border: none">
+        <table class="pledge-table">
+          <thead>
+            <tr>
+              <th>Donation Details</th>
+              <th style="text-align: right">Amount [INR]</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <!-- UPDATED: Generic Donation Description -->
+              <td>General Fund Contribution (Unrestricted Donation)</td>
+              <td style="text-align: right">5000.00</td>
+            </tr>
+            <tr class="total-row">
+              <th>TOTAL AMOUNT RECEIVED</th>
+              <th class="amount">5000.00</th>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p class="info-block">
+        <!-- UPDATED: Text for Donation -->
+        Thank you for your generous donation to the Ujiyala Foundation. Your
+        contribution supports our vision of empowering lives, serving
+        communities, and spreading hope.
+      </p>
+      <p class="info-block">
+        All donations are eligible for Tax exemption under the relevant sections
+        of the Income Tax Act. Please refer to your Tax Exemption Certificate
+        for details.
+      </p>
+
+      <div class="footer-section">
+        <div class="footer-left">
+          <!-- Placeholder for the foundation's circular stamp -->
+          <div class="stamp">
+            <span
+              >UJIYALA<br />FOUNDATION<br />Reg. No.<br />MHA/785/<br />2020/PUNE</span
+            >
+          </div>
+        </div>
+        <div class="footer-center">
+          <p>Appreciate your Support</p>
+          <p style="font-size: 0.7em; margin-bottom: 3px">Follow us</p>
+          <div class="social-icons">
+            <!-- Placeholders for social media icons -->
+            <img
+              src="https://placehold.co/28x28/4267B2/ffffff?text=f"
+              alt="Facebook"
+            />
+            <img
+              src="https://placehold.co/28x28/1DA1F2/ffffff?text=t"
+              alt="Twitter"
+            />
+            <img
+              src="https://placehold.co/28x28/C13584/ffffff?text=i"
+              alt="Instagram"
+            />
+            <img
+              src="https://placehold.co/28x28/FF0000/ffffff?text=y"
+              alt="YouTube"
+            />
+          </div>
+        </div>
+        <div class="footer-right">
+          <!-- Placeholder for the golden seal/ribbon graphic -->
+          <img
+            src="https://placehold.co/160x160/f0e68c/2c3e50?text=Ujiyala%0ASeal"
+            alt="Ujiyala Seal"
+          />
+        </div>
+      </div>
+
+      <p class="niti-info">
+        NITI Aayog Unique ID : MH/2021/0281448 (Placeholder)
+      </p>
+      <p class="info-block small">
+        This is a computer-generated document and requires no physical
+        signature.
+      </p>
+    </div>
+
+    <!-- Download Button -->
+    <button
+      id="downloadButton"
+      onclick="downloadReceipt()"
+      style="
+        background-color: var(--accent-color);
+        color: white;
+        padding: 12px 25px;
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+        font-size: 1em;
+        margin-top: 20px;
+        box-shadow: 0 4px 6px rgba(255, 82, 13, 0.4);
+        transition: background-color 0.3s ease;
+      "
+    >
+      Download Receipt as PDF
+    </button>
+    <p id="message" style="margin-top: 10px; font-size: 0.9em; color: gray"></p>
+
+    <script>
+      const downloadReceipt = async () => {
+        const element = document.getElementById("receiptContent");
+        const button = document.getElementById("downloadButton");
+        const message = document.getElementById("message");
+
+        // Show loading message and disable button
+        button.textContent = "Generating PDF...";
+        button.disabled = true;
+        message.textContent = "Please wait, capturing receipt design...";
+        message.style.display = "block";
+
+        try {
+          // Use a higher scale for better PDF quality
+          const canvas = await html2canvas(element, {
+            scale: 3,
+            useCORS: true,
+            logging: false,
+          });
+
+          const imgData = canvas.toDataURL("image/jpeg", 1.0);
+
+          const { jsPDF } = window.jspdf;
+          // Since the canvas size is calculated based on the content (8.5in x 11in),
+          // we use the canvas dimensions for the PDF format.
+          const pdf = new jsPDF({
+            orientation: "portrait",
+            unit: "px",
+            format: [canvas.width, canvas.height],
+          });
+
+          pdf.addImage(imgData, "JPEG", 0, 0, canvas.width, canvas.height);
+          // Updated filename for donation receipt
+          pdf.save("Ujiyala_Foundation_Donation_Receipt.pdf");
+
+          button.textContent = "Download Receipt as PDF";
+          button.disabled = false;
+          message.textContent = "PDF generated successfully!";
+          message.style.color = "green";
+
+          setTimeout(() => {
+            message.style.display = "none";
+          }, 3000);
+        } catch (error) {
+          console.error("Error generating PDF:", error);
+
+          message.textContent =
+            "Error: Could not generate PDF. Check console for details.";
+          message.style.color = "red";
+          message.style.display = "block";
+
+          button.textContent = "Download Receipt as PDF";
+          button.disabled = false;
+
+          setTimeout(() => {
+            message.style.display = "none";
+            message.style.color = "gray";
+          }, 5000);
+        }
+      };
+    </script>
+  </body>
+</html>
