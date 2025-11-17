@@ -18,21 +18,48 @@ function fileUrl(p) {
   return "file:///" + abs.replace(/\\/g, "/");
 }
 
-// Locate Chrome or Edge installation on Windows
+// // Locate Chrome or Edge installation on Windows
+// function findChrome() {
+//   const candidates = [
+//     "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe",
+//     "C:\\Program Files (x86)\\Google\\Chrome\\Application\\chrome.exe",
+//     "C:\\Program Files\\Microsoft\\Edge\\Application\\msedge.exe",
+//     "C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe"
+//   ];
+//   for (const p of candidates) {
+//     if (fs.existsSync(p)) return p;
+//   }
+//   throw new Error(
+//     "Chrome or Edge not found. Install Chrome or Edge or update the paths."
+//   );
+// }
+
+
+//locate installation for docker container
 function findChrome() {
   const candidates = [
+    // Linux (Render)
+    "/usr/bin/google-chrome",
+    "/usr/bin/chromium-browser",
+    "/usr/bin/chromium",
+
+    // Windows
     "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe",
     "C:\\Program Files (x86)\\Google\\Chrome\\Application\\chrome.exe",
     "C:\\Program Files\\Microsoft\\Edge\\Application\\msedge.exe",
-    "C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe"
+    "C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe",
+
+    // macOS
+    "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
   ];
+
   for (const p of candidates) {
     if (fs.existsSync(p)) return p;
   }
-  throw new Error(
-    "Chrome or Edge not found. Install Chrome or Edge or update the paths."
-  );
+
+  throw new Error("Chrome or Edge not found. Install Chrome or update paths.");
 }
+
 
 // Simple promise wait helper
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
