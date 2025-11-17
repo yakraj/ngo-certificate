@@ -367,6 +367,5 @@ const pdf = await Page.printToPDF({
   }
 });
 
-app.listen(PORT, () => {
-  console.log(`PDF Exporter running at http://localhost:${PORT}/export`);
-});
+app.listen(process.env.PORT || 3001, "0.0.0.0");
+
